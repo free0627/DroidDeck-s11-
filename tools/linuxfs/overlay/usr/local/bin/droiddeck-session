@@ -627,8 +627,12 @@ if [ -z "${DD_INSIDE:-}" ]; then
   # compositor as separate planes, for a reason not yet found; one composited image does not
   # (Mali-G76 MC4: 145 footer flips in 6 s at rest, 0 composited).
   if [ "$mode" = steam ] && [ "${DD_VKBRIDGE:-0}" = 1 ] && [ -z "${gamescope_composite_force:-}" ]; then
-    export gamescope_composite_force=1
-    echo "== gamescope: composites every frame (Mali bridge: the Steam UI flickers on separate planes)"
+    if [ "${DD_VKBRIDGE_COMPOSITE_FORCE:-1}" = 0 ]; then
+      echo "== gamescope: per-frame compositing off (DD_VKBRIDGE_COMPOSITE_FORCE=0)"
+    else
+      export gamescope_composite_force=1
+      echo "== gamescope: composites every frame (Mali bridge: the Steam UI flickers on separate planes)"
+    fi
   fi
   args=(--backend "$backend" --expose-wayland -f -W "$width" -H "$height" -w "$nested" -h "$nested_h")
   if [ "${game_size:-0}" != 1 ] && { [ "$nested" != "$width" ] || [ "$nested_h" != "$height" ]; }; then
